@@ -6260,7 +6260,9 @@ function runFestival3D(THREE, done){
   grass.receiveShadow = true; grass.renderOrder = -2;
 
   // 噴泉：雕花石砌水池、三層石盤與蓮花頂飾、金色飾環；水面與水幕用動態著色（漣漪、泡沫、波光），入夜後池底燈與石燈亮起
-  const lathe = (pts, segs, mat, pos, ln = lineMat) => put(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs), mat, pos, [0, 0, 0], scene, ln);
+  const fBase = new THREE.Group();
+  scene.add(fBase);
+  const lathe = (pts, segs, mat, pos, ln = lineMat) => put(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segs), mat, pos, [0, 0, 0], fBase, ln);
   const stoneTex = tex(1024, 256, (c, w, h) => {
     c.fillStyle = '#cbbfae'; c.fillRect(0, 0, w, h);
     const rows = 4, rh = h / rows;
@@ -6294,11 +6296,11 @@ function runFestival3D(THREE, done){
     for(let i = 0; i < 16; i++) for(let j = 0; j < 16; j++){ const v = Math.random() * 25; c.fillStyle = `rgb(${170 - v},${160 - v},${148 - v})`; c.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); }
   });
   tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(3, 3);
-  put(new THREE.RingGeometry(3.0, 3.75, 64, 1), toon({ map: tileTex }), [0, 0.014, 0], [-Math.PI / 2, 0, 0], scene, null).receiveShadow = true;
+  put(new THREE.RingGeometry(3.0, 3.75, 64, 1), toon({ map: tileTex }), [0, 0.014, 0], [-Math.PI / 2, 0, 0], fBase, null).receiveShadow = true;
   const pool = lathe([[2.55, 0.12], [2.62, 0.2], [2.62, 0.6], [2.7, 0.66], [2.92, 0.66], [3.04, 0.6], [3.04, 0.5], [2.97, 0.44], [2.97, 0.14], [3.05, 0.1], [3.05, 0.0]], 72, stone, [0, 0, 0]);
   pool.material.side = THREE.DoubleSide; pool.castShadow = pool.receiveShadow = true;
-  put(new THREE.TorusGeometry(2.81, 0.035, 8, 96), gold, [0, 0.665, 0], [Math.PI / 2, 0, 0], scene, null);
-  put(new THREE.CircleGeometry(2.6, 48), toon({ map: tileTex }), [0, 0.13, 0], [-Math.PI / 2, 0, 0], scene, null);
+  put(new THREE.TorusGeometry(2.81, 0.035, 8, 96), gold, [0, 0.665, 0], [Math.PI / 2, 0, 0], fBase, null);
+  put(new THREE.CircleGeometry(2.6, 48), toon({ map: tileTex }), [0, 0.13, 0], [-Math.PI / 2, 0, 0], fBase, null);
 
   const waterTime = { value: 0 }, waterNight = { value: 0 };
   const WATER_NOISE = 'float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }';
@@ -6349,7 +6351,7 @@ function runFestival3D(THREE, done){
   }));
   put(new THREE.CircleGeometry(2.6, 64), waterSurface(2.6, 1.89), [0, 0.5, 0], [-Math.PI / 2, 0, 0], scene, null);
   lathe([[0, 0.12], [0.62, 0.12], [0.62, 0.26], [0.5, 0.32], [0.36, 0.55], [0.3, 0.86], [0.4, 1.0], [0.3, 1.14], [0.25, 1.44], [0.34, 1.56], [0.2, 1.62]], 48, marble, [0, 0, 0]).castShadow = true;
-  put(new THREE.TorusGeometry(0.4, 0.03, 8, 48), gold, [0, 1.0, 0], [Math.PI / 2, 0, 0], scene, null);
+  put(new THREE.TorusGeometry(0.4, 0.03, 8, 48), gold, [0, 1.0, 0], [Math.PI / 2, 0, 0], fBase, null);
   const bowlGeo = keep(new THREE.LatheGeometry([[0.2, 1.55], [0.55, 1.6], [0.95, 1.76], [1.25, 1.93], [1.34, 2.01], [1.3, 2.07], [1.2, 2.03], [0.8, 1.9], [0.15, 1.86]].map(([r, y]) => new THREE.Vector2(r, y)), 80));
   // 中盤邊緣做成 12 瓣扇貝；盤上的水面與流下的水幕也跟著同樣的起伏，水才會貼著盤緣流出去
   const scallop = (geo, from, span) => {
@@ -6364,9 +6366,9 @@ function runFestival3D(THREE, done){
     return geo;
   };
   scallop(bowlGeo, 0.9, 0.44);
-  const bowl = put(bowlGeo, marble, [0, 0, 0], [0, 0, 0], scene, lineMat);
+  const bowl = put(bowlGeo, marble, [0, 0, 0], [0, 0, 0], fBase, lineMat);
   bowl.castShadow = true;
-  put(new THREE.TorusGeometry(1.31, 0.028, 8, 96), gold, [0, 2.045, 0], [Math.PI / 2, 0, 0], scene, null);
+  put(new THREE.TorusGeometry(1.31, 0.028, 8, 96), gold, [0, 2.045, 0], [Math.PI / 2, 0, 0], fBase, null);
   const tierWater = (pts, R, foamR, from, span) => {
     const geo = keep(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 96));
     if(from) scallop(geo, from, span);
@@ -6380,7 +6382,7 @@ function runFestival3D(THREE, done){
   tierWater([[0.1, 2.8], [0.5, 2.805], [0.58, 2.8], [0.62, 2.775], [0.64, 2.75]], 0.64, 0.2);
   lathe([[0, 2.72], [0.1, 2.76], [0.13, 2.9], [0.07, 3.04], [0, 3.12]], 24, gold, [0, 0, 0], thinLineMat);
   for(let i = 0; i < 6; i++){
-    const a = i / 6 * Math.PI * 2, petal = put(new THREE.SphereGeometry(0.09, 12, 8), marble, [Math.cos(a) * 0.12, 2.84, Math.sin(a) * 0.12], [0, -a, 0.6], scene, thinLineMat);
+    const a = i / 6 * Math.PI * 2, petal = put(new THREE.SphereGeometry(0.09, 12, 8), marble, [Math.cos(a) * 0.12, 2.84, Math.sin(a) * 0.12], [0, -a, 0.6], fBase, thinLineMat);
     petal.scale.set(0.5, 1.3, 0.9); petal.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6);
   }
   // 水幕：[盤緣半徑, 盤緣高度, 往外散開的距離, 落水面高度, 是否跟著扇貝盤緣]
@@ -6401,7 +6403,7 @@ function runFestival3D(THREE, done){
     const a = (i + 0.5) / 8 * Math.PI * 2, x = Math.cos(a) * 2.82, z = Math.sin(a) * 2.82;
     lathe([[0, 0.66], [0.11, 0.66], [0.08, 0.72], [0.06, 0.86], [0.1, 0.9], [0.1, 0.94], [0.06, 1.02], [0, 1.06]], 12, stone, [x, 0, z], thinLineMat);
     const core = new THREE.Mesh(keep(new THREE.SphereGeometry(0.045, 10, 8)), lampCore);
-    core.position.set(x, 0.92, z); scene.add(core);
+    core.position.set(x, 0.92, z); fBase.add(core);
   }
   const dropTex = tex(32, 32, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(230,250,255,1)'); g.addColorStop(1, 'rgba(160,220,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   const DROPS = 300, dropPos = new Float32Array(DROPS * 3), drops = [];
@@ -6533,15 +6535,17 @@ function runFestival3D(THREE, done){
     g.position.set(b.pos[0], 0, b.pos[1]);
     g.rotation.y = Math.atan2(-b.pos[0], -b.pos[1]);
     scene.add(g);
-    const deck = put(new THREE.BoxGeometry(2.9, 0.1, 1.85), plank, [0, 0.05, 0.03], [0, 0, 0], g, thinLineMat);
+    const frame = new THREE.Group();
+    g.add(frame);
+    const deck = put(new THREE.BoxGeometry(2.9, 0.1, 1.85), plank, [0, 0.05, 0.03], [0, 0, 0], frame, thinLineMat);
     deck.receiveShadow = true;
     [[-1.3, -0.75], [1.3, -0.75], [-1.3, 0.8], [1.3, 0.8]].forEach(([x, z]) => {
-      put(new THREE.BoxGeometry(0.24, 0.12, 0.24), darkWood, [x, 0.16, z], [0, 0, 0], g, thinLineMat);
-      put(new THREE.BoxGeometry(0.14, 2.45, 0.14), lacquer, [x, 1.4, z], [0, 0, 0], g, thinLineMat).castShadow = true;
-      put(new THREE.BoxGeometry(0.19, 0.08, 0.19), boothGold, [x, 2.66, z], [0, 0, 0], g, thinLineMat);
+      put(new THREE.BoxGeometry(0.24, 0.12, 0.24), darkWood, [x, 0.16, z], [0, 0, 0], frame, thinLineMat);
+      put(new THREE.BoxGeometry(0.14, 2.45, 0.14), lacquer, [x, 1.4, z], [0, 0, 0], frame, thinLineMat).castShadow = true;
+      put(new THREE.BoxGeometry(0.19, 0.08, 0.19), boothGold, [x, 2.66, z], [0, 0, 0], frame, thinLineMat);
     });
-    [-0.75, 0.8].forEach(z => put(new THREE.BoxGeometry(2.78, 0.12, 0.12), lacquerDark, [0, 2.55, z], [0, 0, 0], g, thinLineMat));
-    [-1.3, 1.3].forEach(x => put(new THREE.BoxGeometry(0.12, 0.12, 1.67), lacquerDark, [x, 2.55, 0.03], [0, 0, 0], g, thinLineMat));
+    [-0.75, 0.8].forEach(z => put(new THREE.BoxGeometry(2.78, 0.12, 0.12), lacquerDark, [0, 2.55, z], [0, 0, 0], frame, thinLineMat));
+    [-1.3, 1.3].forEach(x => put(new THREE.BoxGeometry(0.12, 0.12, 1.67), lacquerDark, [x, 2.55, 0.03], [0, 0, 0], frame, thinLineMat));
 
     // 布篷：前低後高、中間下垂，條紋接縫處微微隆起
     const awnTex = tex(1024, 512, (c, w, h) => {
@@ -6559,7 +6563,7 @@ function runFestival3D(THREE, done){
       const u = (x + 1.6) / 3.2, z = -y + 0.03;
       return [x, 2.96 - 0.3 * (z + 1.07) / 2.2 - 0.09 * Math.sin(Math.PI * u) + 0.02 * Math.pow(Math.cos(Math.PI * 10 * u), 8), z];
     }), awnMat);
-    canopy.castShadow = true; g.add(canopy);
+    canopy.castShadow = true; frame.add(canopy);
     const valTex = tex(1024, 128, (c, w, h) => {
       for(let i = 0; i < 20; i++){
         c.fillStyle = i % 2 ? b.alt : b.color;
@@ -6570,33 +6574,33 @@ function runFestival3D(THREE, done){
     });
     const valMat = toon({ map: valTex, transparent: true, side: THREE.DoubleSide, alphaTest: 0.5 });
     const val = new THREE.Mesh(cloth(3.2, 0.42, 48, 2, (x, y) => [x, 2.45 + y, 1.11 + 0.025 * Math.sin(x * 9) + (0.21 - y) * 0.06]), valMat);
-    val.castShadow = true; g.add(val);
+    val.castShadow = true; frame.add(val);
     [-1, 1].forEach(s => {
       const side = new THREE.Mesh(cloth(2.2, 0.36, 30, 2, (x, y) => [s * (1.61 + 0.02 * Math.sin(x * 8)), 2.62 + y - 0.3 * (-x + 1.07) / 2.2, -x + 0.03]), valMat);
-      g.add(side);
+      frame.add(side);
     });
     const bulbs = [];
     for(let i = 0; i < 9; i++){
       const x = -1.4 + i * 0.35, y = 2.36 - Math.sin(i / 8 * Math.PI) * 0.06;
-      const m = new THREE.Mesh(keep(new THREE.SphereGeometry(0.042, 10, 8)), bulbMat); m.position.set(x, y, 1.15); g.add(m);
+      const m = new THREE.Mesh(keep(new THREE.SphereGeometry(0.042, 10, 8)), bulbMat); m.position.set(x, y, 1.15); frame.add(m);
       bulbs.push(new THREE.Vector3(x, y + 0.04, 1.15));
     }
     const cord = [];
     bulbs.slice(0, -1).forEach((a, i) => cord.push(a, bulbs[i + 1]));
-    g.add(new THREE.LineSegments(keep(new THREE.BufferGeometry().setFromPoints(cord)), cordMat));
+    frame.add(new THREE.LineSegments(keep(new THREE.BufferGeometry().setFromPoints(cord)), cordMat));
 
     // 角落提燈
     const lampMat = toon({ color: new THREE.Color(b.color).lerp(new THREE.Color(0xffffff), 0.15), emissive: 0xff8a50, emissiveIntensity: 0.2 });
     boothLamps.push(lampMat);
     [-1.45, 1.45].forEach(x => {
-      const l = new THREE.Mesh(chochinGeo, lampMat); l.position.set(x, 2.08, 1.0); l.add(new THREE.Mesh(chochinGeo, thinLineMat)); g.add(l);
+      const l = new THREE.Mesh(chochinGeo, lampMat); l.position.set(x, 2.08, 1.0); l.add(new THREE.Mesh(chochinGeo, thinLineMat)); frame.add(l);
       [0.24, -0.24].forEach(y => { const cp = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12)), capMat2); cp.position.y = y; l.add(cp); });
       const tas = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.012, 0.03, 0.16, 8)), boothGold); tas.position.y = -0.34; l.add(tas);
-      g.add(new THREE.LineSegments(keep(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 2.33, 1.0), new THREE.Vector3(x, 2.55, 0.85)])), cordMat));
+      frame.add(new THREE.LineSegments(keep(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 2.33, 1.0), new THREE.Vector3(x, 2.55, 0.85)])), cordMat));
     });
 
     // 背板：格子紙門，入夜後從裡面透出暖光
-    put(new THREE.BoxGeometry(2.5, 2.1, 0.05), [darkWood, darkWood, darkWood, darkWood, shojiMat, darkWood], [0, 1.2, -0.72], [0, 0, 0], g, null).receiveShadow = true;
+    put(new THREE.BoxGeometry(2.5, 2.1, 0.05), [darkWood, darkWood, darkWood, darkWood, shojiMat, darkWood], [0, 1.2, -0.72], [0, 0, 0], frame, null).receiveShadow = true;
 
     // 招牌：深色木框、金邊，上方一片小屋簷
     const signTex = tex(1024, 256, (c, w, h) => {
@@ -6609,36 +6613,37 @@ function runFestival3D(THREE, done){
       c.fillStyle = '#fff7e0'; c.fillText(b.name, w / 2, h / 2 + 8);
     });
     const signMat = toon({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.25 });
-    put(new THREE.BoxGeometry(1.9, 0.5, 0.07), [darkWood, darkWood, darkWood, darkWood, signMat, darkWood], [0, 3.16, 0.95], [0, 0, 0], g, thinLineMat);
+    put(new THREE.BoxGeometry(1.9, 0.5, 0.07), [darkWood, darkWood, darkWood, darkWood, signMat, darkWood], [0, 3.16, 0.95], [0, 0, 0], frame, thinLineMat);
     [-1, 1].forEach(s => {
-      put(new THREE.BoxGeometry(1.12, 0.05, 0.34), lacquerDark, [s * 0.5, 3.52, 0.95], [0, 0, s * -0.32], g, thinLineMat).castShadow = true;
-      put(new THREE.BoxGeometry(0.05, 0.42, 0.05), darkWood, [s * 0.75, 2.78, 0.92], [0, 0, 0], g, null);
+      put(new THREE.BoxGeometry(1.12, 0.05, 0.34), lacquerDark, [s * 0.5, 3.52, 0.95], [0, 0, s * -0.32], frame, thinLineMat).castShadow = true;
+      put(new THREE.BoxGeometry(0.05, 0.42, 0.05), darkWood, [s * 0.75, 2.78, 0.92], [0, 0, 0], frame, null);
     });
-    put(new THREE.BoxGeometry(0.1, 0.07, 0.38), boothGold, [0, 3.7, 0.95], [0, 0, 0], g, null);
+    put(new THREE.BoxGeometry(0.1, 0.07, 0.38), boothGold, [0, 3.7, 0.95], [0, 0, 0], frame, null);
 
     // 櫃台：木板檯身、厚檯面、前方垂著有攤名的布旗
-    const counter = put(new THREE.BoxGeometry(2.5, 0.85, 0.55), plank, [0, 0.525, 0.62], [0, 0, 0], g, thinLineMat);
+    const counter = put(new THREE.BoxGeometry(2.5, 0.85, 0.55), plank, [0, 0.525, 0.62], [0, 0, 0], frame, thinLineMat);
     counter.castShadow = counter.receiveShadow = true;
-    put(new THREE.BoxGeometry(2.66, 0.07, 0.68), darkWood, [0, 0.985, 0.62], [0, 0, 0], g, thinLineMat).receiveShadow = true;
+    put(new THREE.BoxGeometry(2.66, 0.07, 0.68), darkWood, [0, 0.985, 0.62], [0, 0, 0], frame, thinLineMat).receiveShadow = true;
     const banTex = tex(1024, 256, (c, w, h) => {
       c.fillStyle = b.alt; c.fillRect(0, 0, w, h);
       c.fillStyle = b.color; c.fillRect(0, 0, w, 28); c.fillRect(0, h - 28, w, 28);
       for(let i = 0; i < 6; i++){ c.fillStyle = b.color; c.beginPath(); c.arc(90 + i * 170, h / 2, 34, 0, Math.PI * 2); c.fill(); }
       P.text(c, b.name, w / 2, h / 2 + 6, `900 96px ${FONT}`, new THREE.Color(b.color).multiplyScalar(0.6).getStyle());
     });
-    const banner = new THREE.Mesh(cloth(2.3, 0.5, 30, 2, (x, y) => [x, 0.62 + y, 0.905 + 0.012 * Math.sin(x * 7)]), toon({ map: banTex, side: THREE.DoubleSide }));
-    g.add(banner);
+    const banMat = toon({ map: banTex, side: THREE.DoubleSide });
+    const banner = new THREE.Mesh(cloth(2.3, 0.5, 30, 2, (x, y) => [x, 0.62 + y, 0.905 + 0.012 * Math.sin(x * 7)]), banMat);
+    frame.add(banner);
 
     // 旁邊的木桶與木箱
-    const barrel = put(new THREE.LatheGeometry([[0, 0], [0.22, 0], [0.26, 0.15], [0.275, 0.3], [0.26, 0.45], [0.22, 0.6], [0, 0.6]].map(([r, y]) => new THREE.Vector2(r, y)), 18), barrelMat, [1.58, 0.1, -0.45], [0, 0, 0], g, thinLineMat);
+    const barrel = put(new THREE.LatheGeometry([[0, 0], [0.22, 0], [0.26, 0.15], [0.275, 0.3], [0.26, 0.45], [0.22, 0.6], [0, 0.6]].map(([r, y]) => new THREE.Vector2(r, y)), 18), barrelMat, [1.58, 0.1, -0.45], [0, 0, 0], frame, thinLineMat);
     barrel.castShadow = true;
-    [0.13, 0.47].forEach(y => put(new THREE.TorusGeometry(0.262, 0.014, 6, 24), ironMat, [1.58, 0.1 + y, -0.45], [Math.PI / 2, 0, 0], g, null));
-    [[-1.6, 0.31, -0.4, 0.1], [-1.6, 0.73, -0.45, -0.25]].forEach(([x, y, z, r]) => put(new THREE.BoxGeometry(0.42, 0.42, 0.42), plank, [x, y, z], [0, r, 0], g, thinLineMat).castShadow = true);
+    [0.13, 0.47].forEach(y => put(new THREE.TorusGeometry(0.262, 0.014, 6, 24), ironMat, [1.58, 0.1 + y, -0.45], [Math.PI / 2, 0, 0], frame, null));
+    [[-1.6, 0.31, -0.4, 0.1], [-1.6, 0.73, -0.45, -0.25]].forEach(([x, y, z, r]) => put(new THREE.BoxGeometry(0.42, 0.42, 0.42), plank, [x, y, z], [0, r, 0], frame, thinLineMat).castShadow = true);
 
     const light = new THREE.PointLight(0xffb36b, 0, 6, 1.5);
     light.position.set(0, 2.1, 0.4); g.add(light);
     const dir = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);
-    return { ...b, g, light, dir, visited: false };
+    return { ...b, g, frame, mats: { awning: awnMat, valance: valMat, sign: signMat, banner: banMat, lantern: lampMat, shoji: shojiMat }, light, dir, visited: false };
   });
   const prop = (bi, fn) => fn(booths[bi].g);
   prop(0, g => {
@@ -6660,6 +6665,45 @@ function runFestival3D(THREE, done){
     put(new THREE.BoxGeometry(1.3, 1.3, 0.05), toon({ map: frameTex }), [0, 1.55, -0.62], [0, 0, 0], g, thinLineMat);
     put(new THREE.BoxGeometry(0.22, 0.16, 0.14), toon({ color: 0x334155 }), [0.6, 1.03, 0.55], [0, 0.4, 0], g, thinLineMat);
   });
+
+  // 換成 Blender 模型（石雕噴水池、屋台）：材質依名稱換成這裡的卡通材質，再乘上模型烘焙好的陰影（頂點色）；
+  // 各攤自己的布篷、垂簾、招牌、布旗、提燈沿用上面畫好的貼圖。載入完成前與失敗時顯示上面的程式建模
+  let propsGone = false;
+  keep({ dispose: () => { propsGone = true; } });
+  const vc = o => toon({ ...o, vertexColors: true });
+  const dress = (src, mats, lined) => {
+    const m = src.clone();
+    m.traverse(o => {
+      if(!o.isMesh) return;
+      const name = o.material.name;
+      o.material = mats[name] || o.material;
+      o.castShadow = o.receiveShadow = true;
+      keep(o.geometry);
+      if(lined.includes(name)){ kit.outlineOf(o.geometry); o.add(new THREE.Mesh(o.geometry, thinLineMat)); }
+    });
+    return m;
+  };
+  loadPropModel('fountain').then(src => {
+    if(propsGone) return;
+    scene.add(dress(src, {
+      paving: vc({ color: 0xb3a592 }), stone: vc({ color: 0xe6dbc8 }), marble: vc({ color: 0xf8f2e8 }), pool_floor: vc({ color: 0x3d8d96 }),
+      gold: vc({ color: 0xe2b85a, emissive: 0x5a3c10, emissiveIntensity: 0.35 }), lamp_glow: lampCore
+    }, ['stone', 'marble', 'gold']));
+    scene.remove(fBase);
+  }).catch(err => console.warn('噴水池模型載入失敗，改用內建模型：', err));
+  loadPropModel('booth').then(src => {
+    if(propsGone) return;
+    const shared = {
+      plank: vc({ color: 0xb07a4c }), lacquer: vc({ color: 0xb4382c }), lacquer_dark: vc({ color: 0x6e2219 }), dark_wood: vc({ color: 0x4a2c1a }),
+      gold: vc({ color: 0xe2b85a, emissive: 0x5a3c10, emissiveIntensity: 0.35 }), stone: vc({ color: 0xcfc6b6 }), lantern_cap: vc({ color: 0x1f1512 }),
+      iron: vc({ color: 0x3a3a40 }), roof_tile: vc({ color: 0x46506a }), barrel: vc({ color: 0x9a653c }), cord: toon({ color: 0x2a1a12 }), bulb: bulbMat
+    };
+    booths.forEach(bo => {
+      Object.values(bo.mats).forEach(m => { m.vertexColors = true; m.needsUpdate = true; });
+      bo.g.add(dress(src, { ...shared, ...bo.mats }, ['plank', 'lacquer', 'lacquer_dark', 'dark_wood', 'gold', 'stone', 'lantern', 'lantern_cap', 'roof_tile', 'barrel']));
+      bo.g.remove(bo.frame);
+    });
+  }).catch(err => console.warn('攤位模型載入失敗，改用內建模型：', err));
 
   // 樹（蓬鬆樹冠）、隨風擺動的草叢、入夜後的螢火蟲，以及遠方校舍剪影
   for(let i = 0; i < 34; i++){
@@ -11167,6 +11211,11 @@ let postLib = null;
 const loadPostLib = () => postLib = postLib || loadThree()
   .then(() => Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map(n => import(`./assets/vendor/three-examples-0.159.0/postprocessing/${n}.js`))))
   .then(mods => Object.assign({}, ...mods));
+// Blender 做的場景模型（tools/blender/ 的腳本輸出 assets/models/<名稱>.glb）：讀不到時各場景沿用程式建模
+const propModels = {};
+const loadPropModel = name => propModels[name] = propModels[name] || loadThree()
+  .then(() => import('./assets/vendor/three-examples-0.159.0/loaders/GLTFLoader.js'))
+  .then(({ GLTFLoader }) => new Promise((ok, fail) => new GLTFLoader().load(`assets/models/${name}.glb`, g => ok(g.scene), undefined, fail)));
 const loadVrmLib = () => vrmLib = vrmLib || loadThree()
   .then(() => Promise.all([import('./assets/vendor/three-examples-0.159.0/loaders/GLTFLoader.js'), import('./assets/vendor/three-vrm-3.5.5.module.min.js')]))
   .then(([gltf, vrm]) => ({ GLTFLoader: gltf.GLTFLoader, ...vrm }));
